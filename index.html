@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safire Studios — Automotive CGI &amp; Animation</title>
+    <meta name="description" content="3D creative studio specialising in high-end automotive CGI, product visualisation, and cinematic commercial animation in Blender.">
+    <meta property="og:title" content="Safire Studios — Automotive CGI &amp; Animation">
+    <meta property="og:description" content="Photorealistic automotive visuals, product renders, and cinematic animations crafted in Blender.">
+    <meta property="og:type" content="website">
+    <style>
+        /* ==========================================
+           TOKENS & RESET (SELF-CONTAINED INLINE CSS)
+        ========================================== */
+        :root {
+            --bg-base: #050505;
+            --bg-surface: #0d0d10;
+            --bg-elevated: #141418;
+            --line: #232328;
+            --line-strong: #3c3c45;
+            --ink: #f5f5f7;
+            --muted: #a6a6b0;
+            --font-sans: "Neue Haas Grotesk Display Pro", "Neue Haas Grotesk Text Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            --container: 1360px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--bg-base);
+            color: var(--ink);
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-base);
+            color: var(--ink);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        ::selection {
+            background: var(--ink);
+            color: var(--bg-base);
+        }
+
+        /* ==========================================
+           MINIMALIST DESKTOP B&W ARROW CURSOR
+        ========================================== */
+        @media (pointer: fine) {
+            html, body, a, button, input, select, textarea, [role="button"] {
+                cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 2.5L20.5 11.2L12.6 13.1L10.3 21L3.5 2.5Z' fill='%23F5F5F7' stroke='%23050505' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+            }
+            a:hover, button:hover, [role="button"]:hover {
+                cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 3L22.5 12.2L13.8 14.3L11.2 23L4 3Z' fill='%23FFFFFF' stroke='%23050505' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, pointer;
+            }
+        }
+
+        /* ==========================================
+           SUBTLE MONOCHROME FILM GRAIN
+        ========================================== */
+        .film-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            opacity: 0.045;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 180px 180px;
+        }
+
+        /* ==========================================
+           ASPECT-LOCKED SAFIRE SVG WORDMARK
+        ========================================== */
+        .safire-mark {
+            display: block;
+            width: auto;
+            flex-shrink: 0;
+        }
+        .safire-mark--header { height: 20px; }
+        .safire-mark--hero   { height: 42px; }
+        .safire-mark--footer { height: 18px; }
+
+        /* ==========================================
+           CONTAINER & STICKY HEADER
+        ========================================== */
+        .container {
+            width: 100%;
+            max-width: var(--container);
+            margin: 0 auto;
+            padding-left: clamp(20px, 4vw, 56px);
+            padding-right: clamp(20px, 4vw, 56px);
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(5, 5, 5, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .site-header__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            height: 72px;
+        }
+
+        .site-nav {
+            display: flex;
+            align-items: center;
+            gap: clamp(16px, 3vw, 36px);
+            flex-wrap: wrap;
+        }
+
+        .site-nav a {
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            color: var(--muted);
+            transition: color 0.2s ease;
+        }
+
+        .site-nav a:hover,
+        .site-nav a.is-cta {
+            color: var(--ink);
+        }
+
+        /* ==========================================
+           HERO (LEFT-ANCHORED, TOP-WEIGHTED)
+        ========================================== */
+        .hero {
+            position: relative;
+            min-height: calc(100vh - 72px);
+            padding-top: 96px;
+            padding-bottom: 84px;
+            border-bottom: 1px solid var(--line);
+            overflow: hidden;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .hero__content {
+            position: relative;
+            z-index: 3;
+            max-width: 720px;
+        }
+
+        .hero__lockup {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 14px 20px;
+            margin-bottom: 24px;
+        }
+
+        .hero__studios {
+            font-size: clamp(24px, 3.6vw, 42px);
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--ink);
+            line-height: 1;
+        }
+
+        .hero__statement {
+            margin: 0 0 18px;
+            font-size: clamp(24px, 3.4vw, 44px);
+            font-weight: 500;
+            letter-spacing: -0.03em;
+            line-height: 1.14;
+            color: var(--ink);
+        }
+
+        .hero__stack {
+            margin: 0 0 32px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .hero__actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 26px;
+            background: var(--ink);
+            color: var(--bg-base);
+            border: 1px solid var(--ink);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: transparent;
+            color: var(--ink);
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 22px;
+            background: rgba(13, 13, 16, 0.78);
+            color: var(--ink);
+            border: 1px solid var(--line-strong);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--ink);
+            background: var(--bg-elevated);
+        }
+
+        /* Single -30deg diagonal looping tape on right-lower side */
+        .diagonal-tape {
+            position: absolute;
+            right: -24%;
+            bottom: 18%;
+            width: 112vw;
+            transform: rotate(-30deg);
+            transform-origin: center center;
+            background: rgba(245, 245, 247, 0.04);
+            border-top: 1px solid rgba(245, 245, 247, 0.16);
+            border-bottom: 1px solid rgba(245, 245, 247, 0.16);
+            padding: 14px 0;
+            overflow: hidden;
+            pointer-events: none;
+            user-select: none;
+            z-index: 1;
+            opacity: var(--tape-opacity, 1);
+            transition: opacity 0.15s linear;
+        }
+
+        .diagonal-tape__track {
+            display: flex;
+            width: max-content;
+            animation: tapeLoop 26s linear infinite;
+            will-change: transform;
+        }
+
+        .diagonal-tape__item {
+            font-size: clamp(24px, 3.8vw, 48px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            white-space: nowrap;
+            color: var(--ink);
+            padding-right: 28px;
+        }
+
+        .diagonal-tape__item span {
+            color: var(--muted);
+            margin-left: 28px;
+        }
+
+        @keyframes tapeLoop {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+
+        /* ==========================================
+           SECTIONS & SCROLL-FADE REVEALS
+        ========================================== */
+        .section {
+            padding: clamp(72px, 9vw, 120px) 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .section__meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 26px;
+            font-size: 12px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .reveal {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.is-pending {
+            opacity: 0;
+            transform: translateY(22px);
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==========================================
+           SHOWREEL (16:9)
+        ========================================== */
+        .reel-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: var(--bg-surface);
+            border: 1px solid var(--line);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reel-frame__bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 75% 32%, rgba(245, 245, 247, 0.1), transparent 52%),
+                linear-gradient(135deg, #09090c 0%, #141418 55%, #060608 100%);
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reel-frame:hover .reel-frame__bg {
+            transform: scale(1.025);
+        }
+
+        .reel-frame__overlay {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .reel-frame__title {
+            margin: 0 0 18px;
+            font-size: clamp(20px, 3vw, 34px);
+            font-weight: 500;
+            letter-spacing: -0.02em;
+        }
+
+        /* ==========================================
+           WORK (2x2 GRID OF 4 16:9 VIDEO SLOTS)
+        ========================================== */
+        .work-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 40px 32px;
+        }
+
+        .video-card__stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            background: var(--bg-surface);
+            border: 1px solid var(--line);
+            overflow: hidden;
+            transition: border-color 0.25s ease;
+        }
+
+        .video-card__stage.is-dragover {
+            border-color: var(--ink);
+            background: var(--bg-elevated);
+        }
+
+        .video-card__video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            background: #08080a;
+        }
+
+        .video-card__placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px;
+            text-align: center;
+            background:
+                radial-gradient(circle at 50% 35%, rgba(245, 245, 247, 0.05), transparent 60%),
+                var(--bg-surface);
+        }
+
+        .video-card__placeholder.is-hidden {
+            display: none;
+        }
+
+        .video-card__index {
+            font-size: 11px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .video-card__hint {
+            font-size: 13px;
+            color: var(--muted);
+            max-width: 280px;
+        }
+
+        .video-card__footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .video-card__title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .video-card__actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .link-btn {
+            background: transparent;
+            border: 0;
+            padding: 0;
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.2s ease;
+        }
+
+        .link-btn:hover {
+            color: var(--ink);
+        }
+
+        /* ==========================================
+           ABOUT & EXPERIENCE
+        ========================================== */
+        .about-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+            gap: 44px 56px;
+            align-items: start;
+        }
+
+        .about-copy p {
+            margin: 0 0 20px;
+            font-size: clamp(16px, 1.5vw, 19px);
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .about-copy p.about-lead {
+            font-size: clamp(22px, 2.5vw, 33px);
+            font-weight: 500;
+            color: var(--ink);
+            letter-spacing: -0.025em;
+            line-height: 1.22;
+        }
+
+        .about-copy p.about-pillars {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+            color: var(--ink);
+            font-size: clamp(16px, 1.35vw, 18px);
+            font-weight: 500;
+        }
+
+        .about-copy p.about-practice {
+            margin-bottom: 0;
+            color: var(--ink);
+            font-size: 15px;
+        }
+
+        .experience-stack {
+            display: grid;
+            gap: 16px;
+        }
+
+        .stat-box {
+            padding: 26px 28px;
+            background: var(--bg-surface);
+            border: 1px solid var(--line);
+        }
+
+        .stat-box__value {
+            margin: 0 0 6px;
+            font-size: clamp(32px, 3.6vw, 48px);
+            font-weight: 600;
+            letter-spacing: -0.04em;
+            line-height: 1;
+        }
+
+        .stat-box__label {
+            margin: 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* ==========================================
+           CONTACT / QUOTE FORM (NO RECAPTCHA)
+        ========================================== */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+            gap: 44px 64px;
+            align-items: start;
+        }
+
+        .contact-heading {
+            margin: 0 0 14px;
+            font-size: clamp(30px, 3.8vw, 48px);
+            font-weight: 600;
+            letter-spacing: -0.035em;
+            line-height: 1.08;
+        }
+
+        .contact-copy {
+            margin: 0 0 22px;
+            font-size: 15px;
+            color: var(--muted);
+            max-width: 420px;
+        }
+
+        .contact-email-link {
+            color: var(--ink);
+            border-bottom: 1px solid var(--line-strong);
+            padding-bottom: 2px;
+        }
+
+        .quote-form {
+            background: var(--bg-surface);
+            border: 1px solid var(--line);
+            padding: clamp(22px, 3.5vw, 38px);
+            display: grid;
+            gap: 20px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 13px 15px;
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--ink);
+        }
+
+        .field textarea {
+            min-height: 132px;
+            resize: vertical;
+        }
+
+        .form-status {
+            padding: 12px 14px;
+            border: 1px solid var(--line-strong);
+            background: var(--bg-elevated);
+            font-size: 13px;
+            color: var(--ink);
+        }
+
+        .form-status:empty {
+            display: none;
+        }
+
+        .form-status--error {
+            border-color: #6b2b2b;
+            background: #140b0b;
+            color: #f5d0d0;
+        }
+
+        .field-error {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #e8a8a8;
+        }
+
+        .field-error:empty {
+            display: none;
+        }
+
+        /* ==========================================
+           FOOTER
+        ========================================== */
+        .site-footer {
+            padding: 36px 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .site-footer__right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .site-footer__email {
+            font-size: 13px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 2px;
+        }
+
+        .site-footer__email:hover {
+            color: var(--ink);
+            border-color: var(--ink);
+        }
+
+        /* ==========================================
+           MODAL (SHOWREEL & VIDEO SLOTS)
+        ========================================== */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(5, 5, 5, 0.92);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .modal[hidden] {
+            display: none;
+        }
+
+        .modal__dialog {
+            width: 100%;
+            max-width: 1120px;
+            background: var(--bg-surface);
+            border: 1px solid var(--line-strong);
+            padding: 20px;
+        }
+
+        .modal__top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .modal__title {
+            margin: 0;
+            font-size: 13px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .modal__stage {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border: 1px solid var(--line);
+            overflow: hidden;
+        }
+
+        .modal__video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .modal__url-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .modal__url-row input {
+            flex: 1 1 280px;
+            padding: 10px 12px;
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            font-size: 13px;
+        }
+
+        /* ==========================================
+           RESPONSIVE
+        ========================================== */
+        @media (max-width: 900px) {
+            .work-grid,
+            .about-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            .diagonal-tape {
+                right: -36%;
+                bottom: 12%;
+                width: 155vw;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .site-header__inner { height: 64px; }
+            .hero {
+                min-height: auto;
+                padding-top: 72px;
+                padding-bottom: 64px;
+            }
+            .site-nav { gap: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Monochrome film grain overlay -->
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <!-- Header: un-squeezed SAFIRE SVG mark ONLY -->
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a href="#top" aria-label="SAFIRE Home">
+                <svg class="safire-mark safire-mark--header" viewBox="0 0 640 120" width="107" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SAFIRE">
+                    <rect x="10" y="10" width="90" height="12" fill="#F5F5F7"/>
+                    <rect x="10" y="54" width="90" height="12" fill="#F5F5F7"/>
+                    <rect x="88" y="54" width="12" height="56" fill="#F5F5F7"/>
+                    <rect x="10" y="98" width="90" height="12" fill="#F5F5F7"/>
+                    <polygon points="168,10 182,10 220,110 206,110 175,26 144,110 130,110" fill="#F5F5F7"/>
+                    <rect x="250" y="10" width="90" height="12" fill="#F5F5F7"/>
+                    <rect x="250" y="54" width="76" height="12" fill="#F5F5F7"/>
+                    <rect x="378" y="10" width="12" height="100" fill="#F5F5F7"/>
+                    <rect x="430" y="10" width="82" height="12" fill="#F5F5F7"/>
+                    <rect x="500" y="10" width="12" height="48" fill="#F5F5F7"/>
+                    <polygon points="444,58 462,58 514,110 496,110" fill="#F5F5F7"/>
+                    <rect x="546" y="10" width="84" height="12" fill="#F5F5F7"/>
+                    <rect x="546" y="54" width="84" height="12" fill="#F5F5F7"/>
+                    <rect x="546" y="98" width="84" height="12" fill="#F5F5F7"/>
+                </svg>
+            </a>
+
+            <nav class="site-nav" aria-label="Primary">
+                <a href="#work">Work</a>
+                <a href="#showreel">Showreel</a>
+                <a href="#about">About</a>
+                <a href="#contact" class="is-cta">Get in Touch</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- Hero: anchored left toward top, SAFIRE SVG + STUDIOS (hero only) -->
+        <section class="hero" aria-label="Hero">
+            <div class="diagonal-tape" id="diagonal-tape" aria-hidden="true">
+                <div class="diagonal-tape__track">
+                    <span class="diagonal-tape__item">SAFIRE STUDIOS<span>AUTOMOTIVE CGI</span></span>
+                    <span class="diagonal-tape__item">BLENDER PIPELINE<span>3D ANIMATION</span></span>
+                    <span class="diagonal-tape__item">SAFIRE STUDIOS<span>AUTOMOTIVE CGI</span></span>
+                    <span class="diagonal-tape__item">BLENDER PIPELINE<span>3D ANIMATION</span></span>
+                </div>
+            </div>
+
+            <div class="container hero__content">
+                <div class="hero__lockup">
+                    <svg class="safire-mark safire-mark--hero" viewBox="0 0 640 120" width="224" height="42" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SAFIRE">
+                        <rect x="10" y="10" width="90" height="12" fill="#F5F5F7"/>
+                        <rect x="10" y="54" width="90" height="12" fill="#F5F5F7"/>
+                        <rect x="88" y="54" width="12" height="56" fill="#F5F5F7"/>
+                        <rect x="10" y="98" width="90" height="12" fill="#F5F5F7"/>
+                        <polygon points="168,10 182,10 220,110 206,110 175,26 144,110 130,110" fill="#F5F5F7"/>
+                        <rect x="250" y="10" width="90" height="12" fill="#F5F5F7"/>
+                        <rect x="250" y="54" width="76" height="12" fill="#F5F5F7"/>
+                        <rect x="378" y="10" width="12" height="100" fill="#F5F5F7"/>
+                        <rect x="430" y="10" width="82" height="12" fill="#F5F5F7"/>
+                        <rect x="500" y="10" width="12" height="48" fill="#F5F5F7"/>
+                        <polygon points="444,58 462,58 514,110 496,110" fill="#F5F5F7"/>
+                        <rect x="546" y="10" width="84" height="12" fill="#F5F5F7"/>
+                        <rect x="546" y="54" width="84" height="12" fill="#F5F5F7"/>
+                        <rect x="546" y="98" width="84" height="12" fill="#F5F5F7"/>
+                    </svg>
+                    <span class="hero__studios">STUDIOS</span>
+                </div>
+
+                <h1 class="hero__statement">
+                    High-end automotive CGI and cinematic motion crafted for modern launches.
+                </h1>
+
+                <p class="hero__stack">BLENDER &middot; CYCLES &middot; LOOKDEV &middot; MOTION</p>
+
+                <div class="hero__actions">
+                    <a href="#contact" class="btn-primary">Get in Touch</a>
+                    <button type="button" class="btn-ghost" data-open-modal="showreel">Watch Reel</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Showreel Modal Trigger Section -->
+        <section id="showreel" class="section reveal">
+            <div class="container">
+                <div class="section__meta">
+                    <span>Showreel</span>
+                    <span>16:9 Master</span>
+                </div>
+
+                <div class="reel-frame">
+                    <div class="reel-frame__bg" aria-hidden="true"></div>
+                    <div class="reel-frame__overlay">
+                        <p class="reel-frame__title">Automotive CGI &amp; Animation Reel</p>
+                        <button type="button" class="btn-primary" data-open-modal="showreel">Watch Reel</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Work: 2x2 Grid of 4 Clean 16:9 Video Slots -->
+        <section id="work" class="section reveal">
+            <div class="container">
+                <div class="section__meta">
+                    <span>Selected Work</span>
+                    <span>4 Video Slots</span>
+                </div>
+
+                <div class="work-grid">
+                    <article class="video-card" data-slot="01">
+                        <div class="video-card__stage" data-drop-zone="01">
+                            <video class="video-card__video" playsinline muted loop preload="metadata"></video>
+                            <div class="video-card__placeholder">
+                                <span class="video-card__index">01</span>
+                                <span class="video-card__hint">Drop MP4/WebM or click Load to attach a URL or file.</span>
+                            </div>
+                        </div>
+                        <div class="video-card__footer">
+                            <h2 class="video-card__title">01 — Studio Film</h2>
+                            <div class="video-card__actions">
+                                <button type="button" class="link-btn" data-load-slot="01">Load</button>
+                                <button type="button" class="link-btn" data-preview-slot="01">Play</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="video-card" data-slot="02">
+                        <div class="video-card__stage" data-drop-zone="02">
+                            <video class="video-card__video" playsinline muted loop preload="metadata"></video>
+                            <div class="video-card__placeholder">
+                                <span class="video-card__index">02</span>
+                                <span class="video-card__hint">Drop MP4/WebM or click Load to attach a URL or file.</span>
+                            </div>
+                        </div>
+                        <div class="video-card__footer">
+                            <h2 class="video-card__title">02 — Bodykit Reveal</h2>
+                            <div class="video-card__actions">
+                                <button type="button" class="link-btn" data-load-slot="02">Load</button>
+                                <button type="button" class="link-btn" data-preview-slot="02">Play</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="video-card" data-slot="03">
+                        <div class="video-card__stage" data-drop-zone="03">
+                            <video class="video-card__video" playsinline muted loop preload="metadata"></video>
+                            <div class="video-card__placeholder">
+                                <span class="video-card__index">03</span>
+                                <span class="video-card__hint">Drop MP4/WebM or click Load to attach a URL or file.</span>
+                            </div>
+                        </div>
+                        <div class="video-card__footer">
+                            <h2 class="video-card__title">03 — Commercial Sequence</h2>
+                            <div class="video-card__actions">
+                                <button type="button" class="link-btn" data-load-slot="03">Load</button>
+                                <button type="button" class="link-btn" data-preview-slot="03">Play</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="video-card" data-slot="04">
+                        <div class="video-card__stage" data-drop-zone="04">
+                            <video class="video-card__video" playsinline muted loop preload="metadata"></video>
+                            <div class="video-card__placeholder">
+                                <span class="video-card__index">04</span>
+                                <span class="video-card__hint">Drop MP4/WebM or click Load to attach a URL or file.</span>
+                            </div>
+                        </div>
+                        <div class="video-card__footer">
+                            <h2 class="video-card__title">04 — Product Visualisation</h2>
+                            <div class="video-card__actions">
+                                <button type="button" class="link-btn" data-load-slot="04">Load</button>
+                                <button type="button" class="link-btn" data-preview-slot="04">Play</button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <input type="file" id="slot-file-input" accept="video/mp4,video/webm,video/quicktime" hidden>
+            </div>
+        </section>
+
+        <!-- About & Experience -->
+        <section id="about" class="section reveal">
+            <div class="container">
+                <div class="section__meta">
+                    <span>About &amp; Experience</span>
+                    <span>Blender</span>
+                </div>
+
+                <div class="about-grid">
+                    <div class="about-copy">
+                        <p class="about-lead">
+                            3D creative studio specialising in high-end automotive CGI and cinematic visual content.
+                        </p>
+                        <p>
+                            We create photorealistic automotive visuals, from detailed product renders to cinematic animations, helping automotive brands bring their products and ideas to life through compelling digital experiences.
+                        </p>
+                        <p>
+                            With a focus on realism, attention to detail, and visual storytelling, every project is crafted to showcase automotive design, performance, and identity in the best possible light.
+                        </p>
+                        <p>
+                            Whether it's a product showcase, a new bodykit, or a complete commercial concept, Safire transforms ideas into visuals that leave an impression.
+                        </p>
+                        <p class="about-pillars">
+                            Built around creativity. Driven by detail. Defined by realism.
+                        </p>
+                        <p class="about-practice">
+                            Safire Studios is built around perfection, creativity, and detail in Blender automotive CGI.
+                        </p>
+                    </div>
+
+                    <div class="experience-stack">
+                        <div class="stat-box">
+                            <p class="stat-box__value">6+ Years</p>
+                            <p class="stat-box__label">Experience in automotive CGI &amp; animation</p>
+                        </div>
+                        <div class="stat-box">
+                            <p class="stat-box__value">25+ Clients</p>
+                            <p class="stat-box__label">Satisfied automotive brands &amp; creators</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Get in Touch Quote Form (No reCAPTCHA) -->
+        <section id="contact" class="section reveal">
+            <div class="container">
+                <div class="contact-grid">
+                    <div>
+                        <div class="section__meta">
+                            <span>Get in Touch</span>
+                        </div>
+                        <h2 class="contact-heading">Get a free quote to get started.</h2>
+                        <p class="contact-copy">
+                            Share your brief, deliverables, and schedule directly with
+                            <a href="mailto:safire.art.3d@gmail.com" class="contact-email-link">safire.art.3d@gmail.com</a>.
+                        </p>
+                        <button type="button" class="link-btn" id="copy-email-inline">Copy Email</button>
+                    </div>
+
+                    <form class="quote-form" id="safire-inquiry-form" action="https://formspree.io/f/mbgyznky" method="POST" novalidate>
+                        <div data-fs-success class="form-status" role="status" aria-live="polite"></div>
+                        <div data-fs-error class="form-status form-status--error" role="alert"></div>
+
+                        <div class="field">
+                            <label for="name">Name</label>
+                            <input id="name" name="name" type="text" data-fs-field required placeholder="Your name">
+                            <span class="field-error" data-fs-error="name"></span>
+                        </div>
+
+                        <div class="field">
+                            <label for="email">Email</label>
+                            <input id="email" name="email" type="email" data-fs-field required placeholder="you@domain.com">
+                            <span class="field-error" data-fs-error="email"></span>
+                        </div>
+
+                        <div class="field">
+                            <label for="project-type">Project Type</label>
+                            <select id="project-type" name="project_type" data-fs-field required>
+                                <option value="" disabled selected>Select a project type</option>
+                                <option value="Product Visualisation">Product Visualisation</option>
+                                <option value="Sponsored Collab">Sponsored Collab</option>
+                                <option value="Automotive CGI">Automotive CGI</option>
+                                <option value="Commercial Animation">Commercial Animation</option>
+                                <option value="Lighting & Lookdev">Lighting &amp; Lookdev</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span class="field-error" data-fs-error="project_type"></span>
+                        </div>
+
+                        <div class="field">
+                            <label for="message">Project Details</label>
+                            <textarea id="message" name="message" data-fs-field required placeholder="Vehicle, product, shots needed, and target timeline..."></textarea>
+                            <span class="field-error" data-fs-error="message"></span>
+                        </div>
+
+                        <button type="submit" class="btn-primary" data-fs-submit-btn>Send Inquiry</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer: un-squeezed SAFIRE mark + copyright + Instagram + email copy -->
+    <footer class="container site-footer">
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+            <svg class="safire-mark safire-mark--footer" viewBox="0 0 640 120" width="96" height="18" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SAFIRE">
+                <rect x="10" y="10" width="90" height="12" fill="#F5F5F7"/>
+                <rect x="10" y="54" width="90" height="12" fill="#F5F5F7"/>
+                <rect x="88" y="54" width="12" height="56" fill="#F5F5F7"/>
+                <rect x="10" y="98" width="90" height="12" fill="#F5F5F7"/>
+                <polygon points="168,10 182,10 220,110 206,110 175,26 144,110 130,110" fill="#F5F5F7"/>
+                <rect x="250" y="10" width="90" height="12" fill="#F5F5F7"/>
+                <rect x="250" y="54" width="76" height="12" fill="#F5F5F7"/>
+                <rect x="378" y="10" width="12" height="100" fill="#F5F5F7"/>
+                <rect x="430" y="10" width="82" height="12" fill="#F5F5F7"/>
+                <rect x="500" y="10" width="12" height="48" fill="#F5F5F7"/>
+                <polygon points="444,58 462,58 514,110 496,110" fill="#F5F5F7"/>
+                <rect x="546" y="10" width="84" height="12" fill="#F5F5F7"/>
+                <rect x="546" y="54" width="84" height="12" fill="#F5F5F7"/>
+                <rect x="546" y="98" width="84" height="12" fill="#F5F5F7"/>
+            </svg>
+            <span style="font-size:13px;color:var(--muted);">© 2026 Safire Studios. All rights reserved.</span>
+        </div>
+
+        <div class="site-footer__right">
+            <a href="https://www.instagram.com/safire.art.3d/" target="_blank" rel="noopener noreferrer" class="site-footer__email">Instagram</a>
+            <a href="mailto:safire.art.3d@gmail.com" class="site-footer__email">safire.art.3d@gmail.com</a>
+            <button type="button" class="link-btn" id="copy-email-footer">Copy</button>
+        </div>
+    </footer>
+
+    <!-- Modal: Showreel & Video Slots (supports URL & file input) -->
+    <div class="modal" id="media-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal__dialog">
+            <div class="modal__top">
+                <h2 class="modal__title" id="modal-title">Showreel</h2>
+                <button type="button" class="link-btn" id="close-modal-btn">Close</button>
+            </div>
+            <div class="modal__stage">
+                <video class="modal__video" id="modal-video" controls playsinline></video>
+            </div>
+            <div class="modal__url-row" id="modal-url-row">
+                <input type="url" id="modal-url-input" placeholder="Paste MP4/WebM URL or choose a local video file...">
+                <button type="button" class="btn-ghost" id="modal-file-btn">Choose File</button>
+                <button type="button" class="btn-primary" id="modal-apply-btn">Attach</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Subtle scroll opacity fade for the diagonal tape
+            var tape = document.getElementById('diagonal-tape');
+            function updateTapeOpacity() {
+                if (!tape) return;
+                var y = window.scrollY || window.pageYOffset || 0;
+                var opacity = Math.max(0, 1 - y / 520);
+                tape.style.setProperty('--tape-opacity', opacity.toFixed(3));
+            }
+            window.addEventListener('scroll', updateTapeOpacity, { passive: true });
+            updateTapeOpacity();
+
+            // IntersectionObserver scroll-fade reveals with fallback
+            var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+            reveals.forEach(function (el) { el.classList.add('is-pending'); });
+
+            function revealAll() {
+                reveals.forEach(function (el) { el.classList.add('is-visible'); });
+            }
+
+            if ('IntersectionObserver' in window) {
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+                reveals.forEach(function (el) { observer.observe(el); });
+                setTimeout(revealAll, 1400);
+            } else {
+                revealAll();
+            }
+
+            // Video slots (01-04) + Showreel modal with URL/file support
+            var slotSources = { '01': '', '02': '', '03': '', '04': '' };
+            var showreelSource = '';
+            var activeMode = 'showreel';
+            var activeSlot = null;
+
+            var modal = document.getElementById('media-modal');
+            var modalTitle = document.getElementById('modal-title');
+            var modalVideo = document.getElementById('modal-video');
+            var modalUrlInput = document.getElementById('modal-url-input');
+            var modalFileBtn = document.getElementById('modal-file-btn');
+            var modalApplyBtn = document.getElementById('modal-apply-btn');
+            var closeModalBtn = document.getElementById('close-modal-btn');
+            var slotFileInput = document.getElementById('slot-file-input');
+
+            function setSlotSource(slot, src) {
+                var card = document.querySelector('.video-card[data-slot="' + slot + '"]');
+                if (!card) return;
+                var video = card.querySelector('.video-card__video');
+                var placeholder = card.querySelector('.video-card__placeholder');
+                slotSources[slot] = src;
+                video.src = src;
+                video.play().catch(function () {});
+                if (placeholder) placeholder.classList.add('is-hidden');
+            }
+
+            function openModal(mode, slot) {
+                activeMode = mode;
+                activeSlot = slot || null;
+
+                if (mode === 'showreel') {
+                    modalTitle.textContent = 'Showreel — 16:9 Master';
+                    modalUrlInput.value = showreelSource;
+                    modalVideo.src = showreelSource;
+                } else {
+                    modalTitle.textContent = 'Slot ' + slot + ' — Video';
+                    modalUrlInput.value = slotSources[slot] || '';
+                    modalVideo.src = slotSources[slot] || '';
+                }
+
+                if (modalVideo.src) {
+                    modalVideo.play().catch(function () {});
+                }
+                modal.hidden = false;
+            }
+
+            function closeModal() {
+                modalVideo.pause();
+                modalVideo.removeAttribute('src');
+                modalVideo.load();
+                modal.hidden = true;
+            }
+
+            document.querySelectorAll('[data-open-modal="showreel"]').forEach(function (btn) {
+                btn.addEventListener('click', function () { openModal('showreel'); });
+            });
+
+            document.querySelectorAll('[data-load-slot]').forEach(function (btn) {
+                btn.addEventListener('click', function () { openModal('slot', btn.getAttribute('data-load-slot')); });
+            });
+
+            document.querySelectorAll('[data-preview-slot]').forEach(function (btn) {
+                btn.addEventListener('click', function () { openModal('slot', btn.getAttribute('data-preview-slot')); });
+            });
+
+            modalApplyBtn.addEventListener('click', function () {
+                var url = modalUrlInput.value.trim();
+                if (!url) return;
+                if (activeMode === 'showreel') {
+                    showreelSource = url;
+                } else if (activeSlot) {
+                    setSlotSource(activeSlot, url);
+                }
+                modalVideo.src = url;
+                modalVideo.play().catch(function () {});
+            });
+
+            modalFileBtn.addEventListener('click', function () {
+                slotFileInput.click();
+            });
+
+            slotFileInput.addEventListener('change', function () {
+                if (!slotFileInput.files || !slotFileInput.files[0]) return;
+                var blobUrl = URL.createObjectURL(slotFileInput.files[0]);
+                modalUrlInput.value = blobUrl;
+                if (activeMode === 'showreel') {
+                    showreelSource = blobUrl;
+                } else if (activeSlot) {
+                    setSlotSource(activeSlot, blobUrl);
+                }
+                modalVideo.src = blobUrl;
+                modalVideo.play().catch(function () {});
+                slotFileInput.value = '';
+            });
+
+            document.querySelectorAll('[data-drop-zone]').forEach(function (zone) {
+                var slot = zone.getAttribute('data-drop-zone');
+                zone.addEventListener('dragover', function (e) {
+                    e.preventDefault();
+                    zone.classList.add('is-dragover');
+                });
+                zone.addEventListener('dragleave', function () {
+                    zone.classList.remove('is-dragover');
+                });
+                zone.addEventListener('drop', function (e) {
+                    e.preventDefault();
+                    zone.classList.remove('is-dragover');
+                    var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                    if (file && file.type.indexOf('video/') === 0) {
+                        setSlotSource(slot, URL.createObjectURL(file));
+                    }
+                });
+            });
+
+            closeModalBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !modal.hidden) closeModal();
+            });
+
+            // Copy email helper (iFrame-safe)
+            function copyEmail(triggerBtn, defaultLabel) {
+                var email = 'safire.art.3d@gmail.com';
+                var helper = document.createElement('textarea');
+                helper.value = email;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.opacity = '0';
+                document.body.appendChild(helper);
+                helper.select();
+                try {
+                    document.execCommand('copy');
+                    triggerBtn.textContent = 'Copied';
+                } catch (err) {
+                    triggerBtn.textContent = email;
+                }
+                document.body.removeChild(helper);
+                setTimeout(function () { triggerBtn.textContent = defaultLabel; }, 1800);
+            }
+
+            var copyInlineBtn = document.getElementById('copy-email-inline');
+            var copyFooterBtn = document.getElementById('copy-email-footer');
+            if (copyInlineBtn) copyInlineBtn.addEventListener('click', function () { copyEmail(copyInlineBtn, 'Copy Email'); });
+            if (copyFooterBtn) copyFooterBtn.addEventListener('click', function () { copyEmail(copyFooterBtn, 'Copy'); });
+        })();
+    </script>
+    <script>
+        window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+        formspree('initForm', { formElement: '#safire-inquiry-form', formId: 'mbgyznky' });
+    </script>
+    <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+</body>
+</html>
