@@ -767,6 +767,44 @@
             }
             .site-nav { gap: 14px; }
         }
+        .marquee-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 44px;
+            width: 100%;
+            overflow: hidden;
+            padding: 8px 0;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+        }
+        .marquee-row { width: 100%; overflow: hidden; }
+        .marquee-track { display: flex; gap: 28px; width: max-content; will-change: transform; }
+        .marquee-track--left { animation: marqueeLeft 42s linear infinite; }
+        .marquee-track--right { animation: marqueeRight 42s linear infinite; }
+        .marquee-row:hover .marquee-track { animation-play-state: paused; }
+        @keyframes marqueeLeft {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+        @keyframes marqueeRight {
+            0% { transform: translate3d(-50%, 0, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        .marquee-track .video-card { width: clamp(260px, 26vw, 360px); flex-shrink: 0; }
+        .video-card__stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            background: var(--bg-surface);
+            border: 1px solid var(--line);
+            overflow: hidden;
+        }
+        .video-card__video { width: 100%; height: 100%; object-fit: cover; display: block; background: #08080a; }
+        .video-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+        .video-card__title { margin: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .video-card__actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+        .link-btn { background: transparent; border: 0; padding: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+        .link-btn:hover { color: var(--ink); }
     </style>
 </head>
 <body>
@@ -868,75 +906,34 @@
             </div>
         </section>
 
-        <!-- Work: 2x2 Grid of 4 Clean 16:9 Video Slots -->
-        <section id="work" class="section reveal">
+      <section id="work" class="section reveal">
             <div class="container">
                 <div class="section__meta">
                     <span>Selected Work</span>
-                    <span>4 Video Slots</span>
+                    <span>12 Showcase Clips</span>
                 </div>
-
-                <div class="work-grid">
-                    <article class="video-card" data-slot="01">
-                        <div class="video-card__stage" data-drop-zone="01">
-                            <video class="video-card__video" src="colorcfinal.mp4" autoplay playsinline muted loop preload="metadata"></video>      
-                        </div>
-                        <div class="video-card__footer">
-                            <h2 class="video-card__title">01 — Studio Film</h2>
-                            <div class="video-card__actions">
-                                <button type="button" class="link-btn" data-preview-slot="01">Play</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="video-card" data-slot="02">
-                        <div class="video-card__stage" data-drop-zone="02">
-                            <video class="video-card__video" src="HyundaiSample.mp4" autoplay playsinline muted loop preload="metadata"></video>
-                        </div>
-                        <div class="video-card__footer">
-                            <h2 class="video-card__title">02 — Bodykit Reveal</h2>
-                            <div class="video-card__actions">
-                                <button type="button" class="link-btn" data-preview-slot="02">Play</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="video-card" data-slot="03">
-                        <div class="video-card__stage" data-drop-zone="03">
-                            <video class="video-card__video" playsinline muted loop preload="metadata"></video>
-                            <div class="video-card__placeholder">
-                                <span class="video-card__index">03</span>
-                                <span class="video-card__hint">Drop MP4/WebM or click Load to attach a URL or file.</span>
-                            </div>
-                        </div>
-                        <div class="video-card__footer">
-                            <h2 class="video-card__title">03 — Commercial Sequence</h2>
-                            <div class="video-card__actions">
-                                <button type="button" class="link-btn" data-load-slot="03">Load</button>
-                                <button type="button" class="link-btn" data-preview-slot="03">Play</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="video-card" data-slot="04">
-                        <div class="video-card__stage" data-drop-zone="04">
-                            <video class="video-card__video" playsinline muted loop preload="metadata"></video>
-                            <div class="video-card__placeholder">
-                                <span class="video-card__index">04</span>
-                                <span class="video-card__hint">Drop MP4/WebM or click Load to attach a URL or file.</span>
-                            </div>
-                        </div>
-                        <div class="video-card__footer">
-                            <h2 class="video-card__title">04 — Product Visualisation</h2>
-                            <div class="video-card__actions">
-                                <button type="button" class="link-btn" data-load-slot="04">Load</button>
-                                <button type="button" class="link-btn" data-preview-slot="04">Play</button>
-                            </div>
-                        </div>
-                    </article>
+            </div>
+            <div class="marquee-wrapper">
+                <div class="marquee-row">
+                    <div class="marquee-track marquee-track--left">
+                        <article class="video-card" data-slot="01"><div class="video-card__stage"><video class="video-card__video" src="colorcfinal.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">01 — Studio Film</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="01">Play</button></div></div></article>
+                        <article class="video-card" data-slot="02"><div class="video-card__stage"><video class="video-card__video" src="HyundaiSample.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">02 — Bodykit Reveal</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="02">Play</button></div></div></article>
+                        <article class="video-card" data-slot="03"><div class="video-card__stage"><video class="video-card__video" src="colorcfinal.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">03 — Commercial Sequence</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="03">Play</button></div></div></article>
+                        <article class="video-card" data-slot="04"><div class="video-card__stage"><video class="video-card__video" src="HyundaiSample.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">04 — Product Visualisation</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="04">Play</button></div></div></article>
+                        <article class="video-card" data-slot="05"><div class="video-card__stage"><video class="video-card__video" src="colorcfinal.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">05 — Rolling Shot</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="05">Play</button></div></div></article>
+                        <article class="video-card" data-slot="06"><div class="video-card__stage"><video class="video-card__video" src="HyundaiSample.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">06 — Lookdev Study</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="06">Play</button></div></div></article>
+                    </div>
                 </div>
-
-                <input type="file" id="slot-file-input" accept="video/mp4,video/webm,video/quicktime" hidden>
+                <div class="marquee-row">
+                    <div class="marquee-track marquee-track--right">
+                        <article class="video-card" data-slot="07"><div class="video-card__stage"><video class="video-card__video" src="HyundaiSample.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">07 — Night Drive</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="07">Play</button></div></div></article>
+                        <article class="video-card" data-slot="08"><div class="video-card__stage"><video class="video-card__video" src="colorcfinal.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">08 — Wheel Detail</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="08">Play</button></div></div></article>
+                        <article class="video-card" data-slot="09"><div class="video-card__stage"><video class="video-card__video" src="HyundaiSample.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">09 — Lighting Pass</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="09">Play</button></div></div></article>
+                        <article class="video-card" data-slot="10"><div class="video-card__stage"><video class="video-card__video" src="colorcfinal.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">10 — Spec Render</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="10">Play</button></div></div></article>
+                        <article class="video-card" data-slot="11"><div class="video-card__stage"><video class="video-card__video" src="HyundaiSample.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">11 — Aero Reveal</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="11">Play</button></div></div></article>
+                        <article class="video-card" data-slot="12"><div class="video-card__stage"><video class="video-card__video" src="colorcfinal.mp4" autoplay playsinline muted loop preload="metadata"></video></div><div class="video-card__footer"><h2 class="video-card__title">12 — Motion Test</h2><div class="video-card__actions"><button type="button" class="link-btn" data-preview-slot="12">Play</button></div></div></article>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -1282,5 +1279,14 @@
         formspree('initForm', { formElement: '#safire-inquiry-form', formId: 'mbgyznky' });
     </script>
     <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+    <script>
+        document.querySelectorAll('.marquee-track').forEach(track => {
+            Array.from(track.children).forEach(item => {
+                const clone = item.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                track.appendChild(clone);
+            });
+        });
+    </script>
 </body>
 </html>
